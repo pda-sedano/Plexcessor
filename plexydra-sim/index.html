@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Plexydra Game</title>
-<meta name="claude:search" content="A simulator for the Plexydra Game, a hydra-style game on finite trees that stand for infinite ordinal numbers. Build any tree by tapping branches or typing brackets, then watch it get cut and regrow inside itself step by step, and zoom into the result like a fractal. Drawn as wobbly inked branches in a potted plant. Resembles the Kirby-Paris hydra game and L-system plant fractals; a googology toy.">
+<meta name="claude:search" content="A simulator for the Plexydra Game, a hydra-style game on finite trees that stand for infinite ordinal numbers. Build any tree by tapping branches or typing brackets, label its knots with colours and eyeballs, then watch it get cut and regrow inside itself step by step, and zoom into the result like a fractal. Drawn as a potted plant in wobbly ink, or realistically with textured bark and leaves. Resembles the Kirby-Paris hydra game and L-system plant fractals; a googology toy.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid&family=Patrick+Hand&family=Vollkorn:ital,wght@1,700&display=swap">
 <style>
@@ -11,7 +11,7 @@ body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.3 "Patrick Hand
 #stage{position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #stage:active{cursor:grabbing}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%}
-#pot{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:50% 0;pointer-events:none;overflow:visible}
+.pot{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:50% 0;pointer-events:none;overflow:visible}
 button,input{font:17px/1.15 "Patrick Hand",system-ui,sans-serif;color:var(--ink)}
 button{background:var(--paper);min-height:44px;min-width:44px;padding:6px 14px;border:2.5px solid var(--ink);border-radius:14px 10px 16px 9px/10px 15px 9px 14px;cursor:pointer}
 button:hover{background:#fff}button:disabled{opacity:.4;cursor:default}
@@ -29,27 +29,34 @@ sup{font-size:.72em;line-height:0}
 #msg{position:absolute;left:12px;right:12px;bottom:10px;margin:auto;width:fit-content;max-width:min(62ch,calc(100% - 24px));background:var(--paper);border:2.5px solid var(--ink);border-radius:12px 9px 14px 8px;padding:5px 14px;text-align:center;pointer-events:none}
 #panel{background:var(--paper);border-top:3px solid var(--ink);padding:10px 14px 12px;display:flex;flex-direction:column;gap:9px;max-height:52%;overflow-y:auto}
 .row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.one{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}.one>*{flex:none}
+#panel *{flex-shrink:0}#panel .grow,#panel input{flex-shrink:1}.one{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}.one>*{flex:none}
 #name{font:italic 700 20px/1.3 Vollkorn,Georgia,serif;overflow-wrap:anywhere;max-height:3.9em;overflow:hidden}
 #text{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}
+#lab{width:112px}.lab{display:flex;gap:5px;align-items:center}.hue{width:44px;padding:0}.hue::after{content:"";display:block;width:22px;height:26px;margin:auto;border:2.5px solid var(--ink);border-radius:2px 90% 2px 90%;background:var(--h)}
+.h0{--h:#8fc24a}.h1{--h:#3375fa}.h2{--h:#e0292b}.h3{--h:#9954e0}.h4{--h:#fff}.hue[aria-pressed=true]{background:#ffd45e}
+.real #stage{background:radial-gradient(circle at 14% 78%,#8fae6a99 0 9%,#0000 15%),radial-gradient(circle at 82% 70%,#7f9f5c88 0 12%,#0000 19%),radial-gradient(circle at 60% 88%,#a9bf7a88 0 10%,#0000 17%),radial-gradient(circle at 34% 60%,#c9d69a66 0 7%,#0000 13%),radial-gradient(ellipse at 22% 0,#fff6d9 0,#fff6d900 55%),linear-gradient(#b3d0dc,#dbe3cf 58%,#a3b784)}
+#clay,#potback{visibility:hidden}.real #clay,.real #potback{visibility:visible}.real #toon{display:none}
 #c0{width:84px}label{display:flex;gap:7px;align-items:center}
 .grow{flex:1 1 200px}
 #err{color:#a0102a}
 details{font-size:16px}details p{margin:6px 0;max-width:75ch}summary{cursor:pointer;min-height:32px;line-height:32px}
+@media(min-width:600px){#ops{flex-wrap:wrap}}
 @media(max-width:560px){button{padding:5px 10px;font-size:16px}#info b{font-size:32px}h1{font-size:25px}#panel{gap:7px}}
 </style></head><body>
-<div id="stage"><canvas id="gl" aria-label="The tree. Drag to move, scroll or pinch to zoom."></canvas>
-<svg id="pot" viewBox="-50 0 100 100" aria-hidden="true"><g stroke="#1d1a1c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<div id="stage"><svg id="potback" class="pot" viewBox="-50 0 100 100" aria-hidden="true"><ellipse cx="6" cy="76" rx="44" ry="6" fill="url(#g3)"/><ellipse cy="4" rx="39" ry="9" fill="#c67a50"/><ellipse cy="4" rx="35" ry="7" fill="#4d2517"/><ellipse cy="6" rx="34" ry="5.500" fill="#3d2b1f"/></svg><canvas id="gl" aria-label="The tree. Drag to move, scroll or pinch to zoom."></canvas>
+<svg id="pot" class="pot" viewBox="-50 0 100 100" aria-hidden="true"><defs><linearGradient id="g1"><stop offset="0" stop-color="#c8794f"/><stop offset=".28" stop-color="#dd9468"/><stop offset=".7" stop-color="#a8573a"/><stop offset="1" stop-color="#6e3422"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop offset="0" stop-color="#2a120a" stop-opacity=".6"/><stop offset="1" stop-color="#2a120a" stop-opacity="0"/></linearGradient><radialGradient id="g3"><stop offset="0" stop-color="#20301a" stop-opacity=".55"/><stop offset="1" stop-color="#20301a" stop-opacity="0"/></radialGradient><linearGradient id="g4" x2="0" y2="1"><stop offset="0" stop-color="#4a3526"/><stop offset="1" stop-color="#2b1d14"/></linearGradient></defs>
+<g id="clay"><path d="M-33 14 -25 73Q0 79 25 73L33 14Z" fill="url(#g1)"/><path d="M-33 15 -31.300 28Q0 36 31.300 28L33 15Z" fill="url(#g2)"/><path d="M-34 6Q-20 5 -11 3Q0 1.500 11 3Q20 5 34 6A34 6 0 0 1 -34 6Z" fill="url(#g4)"/><path d="M-24 7l2-.6M-15 9l2 .3M17 8.500l2-.5M25 6.800l1.500.3M5 10l2-.3M-5 7.500l1.600.4" stroke="#8a6a4c" stroke-width="1.300" stroke-linecap="round"/><path d="M-39 4A39 9 0 0 0 39 4L37 14Q0 25 -37 14Z" fill="url(#g1)"/><path d="M-39 4A39 9 0 0 0 39 4L35 4A35 7 0 0 1 -35 4Z" fill="#c67a50"/><path d="M-22 60q6 3 11 1M8 66q7 1 11-2M-27 36q3 2 6 1" fill="none" stroke="#e9c2a2" stroke-opacity=".35" stroke-width="1.500" stroke-linecap="round"/></g>
+<g id="toon" stroke="#1d1a1c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-33 14 -25 74Q0 79 25 73L33 14Z" fill="#d9754a"/><path d="M14 16 11 75 25 73 32 16Z" fill="#b95a36" stroke="none"/><path d="M-33 14 -25 74Q0 79 25 73L33 14Z" fill="none"/>
 <path d="M-40 1 39 0 38 16-38 17Z" fill="#e88a5c"/></g>
 <g id="face" fill="none" stroke="#1d1a1c" stroke-width="3.4" stroke-linecap="round"><ellipse cx="-11" cy="34" rx="6" ry="7" fill="#fff"/><ellipse cx="11" cy="33" rx="6" ry="7" fill="#fff"/><circle id="e1" cx="-10" cy="35" r="1.6" fill="#1d1a1c"/><circle id="e2" cx="12" cy="34" r="1.6" fill="#1d1a1c"/><path id="mouth" d="M-13 50Q0 62 13 49"/></g></svg>
 <div id="top"><div><h1>Plexydra Game</h1><div id="info"></div></div></div>
-<div id="zooms"><div class="row"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div><button id="dive" aria-pressed="false">Dive in</button><button id="home">Whole tree</button><div id="mag"></div></div>
+<div id="zooms"><div class="row"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div><button id="dive" aria-pressed="false">Dive in</button><button id="home">Whole tree</button><button id="look">Realistic look</button><div id="mag"></div></div>
 <p id="msg" role="status"></p></div>
 <div id="panel">
  <div class="row"><button id="tb">Build</button><button id="tr">Run</button><div id="name" class="grow"></div></div>
  <div id="build" style="display:contents">
-  <div class="one" id="ops"><button data-o="add">Add branch</button><button data-o="wrap">Add stem below</button><button data-o="dup">Duplicate</button><button data-o="left">Move left</button><button data-o="right">Move right</button><button data-o="del">Remove</button><button data-o="undo">Undo</button><button data-o="redo">Redo</button></div>
+  <div class="one" id="ops"><span class="lab"><button data-o="less" aria-label="Lower the label">−</button><label>Label <input id="lab" type="number" min="0" max="1000000" value="0" inputmode="numeric"></label><button data-o="more" aria-label="Raise the label">+</button></span><button data-o="add">Add branch</button><button data-o="wrap">Add stem below</button><button data-o="dup">Duplicate</button><button data-o="left">Move left</button><button data-o="right">Move right</button><button data-o="del">Remove</button><button data-o="undo">Undo</button><button data-o="redo">Redo</button></div>
   <div class="row"><label class="grow">Tree <input id="txt" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Start counter <input id="c0" type="number" min="0" max="999" value="0" inputmode="numeric"></label></div>
   <div id="err" role="alert" hidden></div>
   <div class="one" id="pre"></div>
@@ -62,9 +69,10 @@ details{font-size:16px}details p{margin:6px 0;max-width:75ch}summary{cursor:poin
   <p>The counter starts at your number and goes up by one each step. With counter n, a step does this:</p>
   <p><b>No children:</b> the tree is gone and the game ends. <b>One child:</b> the root falls away.</p>
   <p><b>Two or more:</b> the active branch is the first one after the leftmost that isn't a leaf, or the last branch if they are all leaves. It is reduced by the same rule, and a leaf disappears. If the leftmost branch isn't a leaf, it is reduced to make the seed, unless it was already bigger than the result, in which case it is the seed itself. Otherwise the seed has the active branch in every place to its left. Then, n times, the whole tree is copied into every place left of the active branch.</p>
-  <p><b>Exact:</b> every step, size and step count shown. Nothing is estimated or skipped in the calculation. <b>Not drawn in full:</b> branches smaller than about a pixel become dots until you zoom in, long nestings show only some of their rounds, and Rush shows only some of the steps. Past a certain size the page can't store the next tree, and it says so.</p>
-  <p>There is a proof that every game ends, but nobody else has reviewed it yet.</p>
+  <p><b>Labels:</b> every knot has one, and a higher label beats any tree without it. Labels 0 to 4 are green, blue, red, violet and white. From 5 on, each label adds one eyeball and moves to the next colour: 5 is green with one eye, 6 is blue with two. A labelled leaf drops one label and sprouts n + 1 plain green leaves. A labelled knot with one child cuts that child, keeps the bigger of the old and new versions, then drops one label and carries n + 1 copies of it. With two or more children the rule above applies, and copies keep the label. In the text box, write b, r, v or w in front, or a number and a colon, such as b0, r(0 0) or 7:0.</p>
+  <p><b>Exact:</b> every step, size and step count shown. Nothing is estimated or skipped in the calculation. <b>Not drawn in full:</b> branches smaller than about a pixel become dots until you zoom in, long nestings show only some of their rounds, knots with very many children show only some of them until you zoom in, and Rush shows only some of the steps. Past a certain size the page can't store the next tree, and it says so.</p>
+  <p>There are proofs that every game ends, with and without labels, and that a leaf with label m is worth ϑ(Ω<sup>ω</sup>·m). Nobody else has reviewed them yet.</p>
  </details>
 </div>
-<script src="engine.js"></script><script src="view.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="look-real.js"></script><script src="view.js"></script><script src="app.js"></script>
 </body></html>
