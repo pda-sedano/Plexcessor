@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plexcessor fight test</title>
+<meta name="claude:search" content="A test page for turn-based fights in Plexcessor, a game about huge numbers. A potted tree and a monster (a totem of stacked heads, a splitting and nested paramecium, or Knuth's up-arrow dragon) take turns hitting each other, by clicking, automatically, or resolved instantly with exact numbers. Each win grafts a trophy onto the tree. Hand-drawn ink characters on a yellow ground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd45e;--ink:#1d1a1c;--paper:#fffdf6;--hot:#c22f1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:400 34px/1.05 "Patrick Hand",cursive;margin:0}
+h2{font:400 26px/1.1 "Patrick Hand",cursive;margin:0}
+.top,.bar,.set{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.top{justify-content:space-between;align-items:baseline}
+#round{font:400 24px/1.1 "Patrick Hand",cursive;overflow-wrap:anywhere}
+.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.side p{margin:2px 0;overflow-wrap:anywhere;font-size:15px}
+.side svg{display:block;width:100%;height:auto;max-height:min(52vh,440px);overflow:visible}
+#say{min-height:3em;margin:8px 0;font-size:18px;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);padding:6px 14px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--hot);color:#fff}button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label{display:grid;gap:2px;font-size:14px}input[type=number]{width:92px}input[type=range]{padding:0;width:160px;accent-color:var(--ink)}
+.tree{display:flex;flex-wrap:wrap;gap:10px 14px;width:100%}input[type=text]{width:200px}
+.set{margin-top:18px;padding-top:14px;border-top:2px solid var(--ink)}.set h2{width:100%}
+[hidden]{display:none!important}
+.aim{cursor:pointer}.aim .cell:hover{opacity:.7}
+svg text{font:18px "Patrick Hand",cursive;fill:var(--ink)}
+</style></head><body><main>
+<div class="top"><h1>Fight test</h1><div id="round"></div></div>
+<div class="ring">
+  <section class="side"><h2>Your tree</h2><p id="ptext"></p><p id="whole"></p><svg id="p" viewBox="0 0 400 440" role="img" aria-label="Your tree"></svg></section>
+  <section class="side"><h2 id="mname"></h2><p id="mtext"></p><p id="prize"></p><svg id="m" viewBox="0 0 400 440" role="img" aria-label="The monster"></svg></section>
+</div>
+<p id="say" aria-live="polite"></p>
+<div class="bar">
+  <button id="hit" class="go">Attack</button>
+  <button id="manual">Manual</button><button id="auto">Auto-turn</button><button id="resolve">Auto-resolve</button>
+  <label for="speed"><span id="speedtext"></span><input id="speed" type="range" min="0" max="12" value="2"></label>
+</div>
+<div class="set"><h2>Next fight</h2>
+  <label for="kind">Monster<select id="kind"><option value="stack">Totem</option><option value="cell">Paramecium</option><option value="dragon">Knuth's dragon</option><option value="googol">Googol</option><option value="googolplex">Googolplex</option></select></label>
+  <label for="n" class="k-stack">Heads<input id="n" type="number" min="1" max="100000" value="5"></label>
+  <label for="arms" class="k-cell">Flagella, outer layer first<input id="arms" type="text" inputmode="text" autocomplete="off" value="2, 3"></label>
+  <label for="nuclei" class="k-cell">Nuclei<input id="nuclei" type="number" min="0" max="1000" value="2"></label>
+  <label for="spikes" class="k-dragon">Spikes, left to right<input id="spikes" type="text" autocomplete="off" value="1"></label>
+  <label for="dn" class="k-dragon">Starting n<input id="dn" type="number" min="1" max="9" value="3"></label>
+  <div class="tree"><label for="c5">Tree: ω⁵ ×<input id="c5" type="number" min="0" max="9" value="0"></label>
+  <label for="c4">ω⁴ ×<input id="c4" type="number" min="0" max="9" value="0"></label>
+  <label for="c3">ω³ ×<input id="c3" type="number" min="0" max="9" value="0"></label>
+  <label for="c2">ω² ×<input id="c2" type="number" min="0" max="9" value="0"></label>
+  <label for="c1">ω ×<input id="c1" type="number" min="0" max="99" value="1"></label>
+  <label for="c0">plus<input id="c0" type="number" min="0" max="999" value="3"></label></div>
+  <label for="pot">Pot holds trees below<select id="pot"><option value="p2">ω²</option><option value="p24">ω²·4</option><option value="p3">ω³</option><option value="p4">ω⁴</option><option value="p6" selected>ω⁶</option><option value="p11">ω¹¹</option></select></label>
+  <label for="first">First strike<select id="first"><option value="player">You</option><option value="monster">Monster</option></select></label>
+  <button id="keep">Fight with the tree as it is</button><button id="regrow">Regrow the tree and fight</button><button id="fresh">Start over with the tree typed in</button>
+</div>
+</main><script type="module" src="./page/app.js"></script></body></html>

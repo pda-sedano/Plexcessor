@@ -26,3 +26,4 @@ coverage.xml
 *_cache/
 *.html
 !plexydra-sim/index.html
+!fight-engine/index.html
