@@ -1,0 +1,11 @@
+[workspace]
+members = ["logic", "bridge"]
+resolver = "3"
+
+# tools/export_web.sh squeezes harder, for a smaller download. This one builds faster.
+[profile.release]
+opt-level = 3
+
+# Tests do a lot of big sums, so they are compiled fast too.
+[profile.test]
+opt-level = 2

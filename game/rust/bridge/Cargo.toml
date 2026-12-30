@@ -1,0 +1,20 @@
+[package]
+name = "plexcore"
+version = "0.1.0"
+edition = "2024"
+description = "Hands the logic crate to Godot. No rules live here."
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Web export with Thread Support off, which needs no special headers from the host. tools/export_web.sh turns it on.
+web = ["godot/experimental-wasm", "godot/experimental-wasm-nothreads"]
+
+[dependencies]
+logic = { path = "../logic" }
+serde_json = "1"
+# api-4-7 is the newest one that comes built in, so building needs no copy of Godot. It works in Godot 4.8 because
+# lazy-function-tables looks functions up only when they are used: a few editor-only ones changed in 4.8.
+# Keep this at 0.5.5: 0.5.6 doesn't compile for the web.
+godot = { version = "=0.5.5", features = ["api-4-7", "lazy-function-tables"] }

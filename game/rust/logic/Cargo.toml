@@ -1,0 +1,9 @@
+[package]
+name = "logic"
+version = "0.1.0"
+edition = "2024"
+description = "The rules of Plexcessor: big numbers, fights, trophies and the endless tree. Knows nothing about Godot."
+
+[dependencies]
+num-bigint = "0.4"
+serde_json = "1"

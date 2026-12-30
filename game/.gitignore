@@ -1,0 +1,6 @@
+.godot/
+bin/
+build/
+rust/target/
+.DS_Store
+!web/shell.html

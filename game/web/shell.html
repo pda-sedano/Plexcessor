@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Plexcessor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+:root{color-scheme:light}
+html,body{height:100%;margin:0;overflow:hidden;background:#eec19a;touch-action:none}
+#canvas{display:block;outline:none}
+#status{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#eec19a;color:#1d1a1c;font:18px/1.4 system-ui,sans-serif;padding:16px}
+progress{width:min(320px,80vw);height:14px;accent-color:#e8603f;justify-self:center}
+#status-text{margin:0;max-width:60ch}
+</style>$GODOT_HEAD_INCLUDE</head><body>
+<canvas id="canvas">This browser can't show the canvas the game is drawn on.</canvas>
+<div id="status"><p id="status-text">Loading the game engine…</p><progress id="bar" max="1" value="0"></progress></div>
+<script>
+// The engine is one 36 MB file, more than this host takes in one piece. It is stored in parts and joined here.
+const PARTS = [], whole = window.fetch.bind(window);
+window.fetch = async (what, how) => {
+  const url = String(what?.url ?? what); if (PARTS.length && url.endsWith('.pck')) {      // the host doesn't serve .pck files, so the game's data is stored as text
+    const r = await whole(url + '.txt', how); if (!r.ok) return r; return new Response(Uint8Array.from(atob(await r.text()), c => c.charCodeAt(0)));
+  }
+  if (!PARTS.length || !/index\.side\.wasm$/.test(url)) return whole(what, how);
+  let got = 0; const all = PARTS.reduce((a, p) => a + p[1], 0), files = await Promise.all(PARTS.map(async ([name]) => {
+    const r = await whole(url.replace(/index\.side\.wasm$/, name)); if (!r.ok) throw Error(`Could not load ${name}`);
+    const out = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; out.push(value); got += value.length; document.getElementById('bar')?.setAttribute('value', got / all); } return out;
+  }));
+  return new Response(new Blob(files.flat(), { type: 'application/wasm' }), { headers: { 'content-type': 'application/wasm' } });
+};
+</script>
+<script src="$GODOT_URL"></script>
+<script>
+{
+  const say = t => { document.getElementById('status-text').textContent = t; document.getElementById('bar').hidden = true; };
+  const engine = new Engine($GODOT_CONFIG), missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+  if (missing.length) say('This browser is missing something the game engine needs: ' + missing.join(', '));
+  else engine.startGame({}).then(() => document.getElementById('status').remove(), e => { console.error(e); say('The game could not start: ' + (e?.message ?? e)); });
+}
+</script></body></html>
